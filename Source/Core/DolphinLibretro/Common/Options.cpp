@@ -1871,7 +1871,7 @@ static struct retro_core_option_v2_definition option_defs[] = {
     },
     "enabled"
   },
-#ifdef CIFACE_USE_DUALSHOCKUDPCLIENT
+#if defined(CIFACE_USE_DUALSHOCKUDPCLIENT) && defined(DOLPHIN_LIBRETRO_DSU)
   // ========== DSU Client ==========
   {
     Libretro::Options::wiimote_dsu::DSU_ENABLED,

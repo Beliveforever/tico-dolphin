@@ -731,7 +731,10 @@ target_link_libraries(core PUBLIC
   enet::enet
 )
 endif()
-if(NOT LIBRETRO)
+if(WIN32 AND LIBRETRO)
+  target_sources(core PRIVATE NetworkCaptureLogger.cpp)
+endif()
+if(NOT LIBRETRO OR WIN32)
 target_link_libraries(core PUBLIC
   sfml-network
 )

@@ -260,6 +260,9 @@ bool retro_load_game(const struct retro_game_info* game)
   else
     sys_dir = "dolphin-emu" DIR_SEP "Sys";
 
+  if (const char* bundled = std::getenv("WOPLAY_DOLPHIN_SYS"); bundled && !File::IsDirectory(sys_dir))
+    sys_dir = bundled;
+
   using namespace Libretro::Options;
   Libretro::Options::Init();
   Libretro::VFile::Init();
@@ -281,6 +284,7 @@ bool retro_load_game(const struct retro_game_info* game)
   UICommon::Init();
   Libretro::Log::Init();
 
+#ifdef HAS_LIBMGBA
   if (Libretro::GBPlayer_active)
   {
     Config::SetBase(Config::MAIN_GBA_ROM_PATHS[Config::GBPLAYER_GBA_INDEX], Libretro::GBPlayer_rom_path);
@@ -295,6 +299,7 @@ bool retro_load_game(const struct retro_game_info* game)
   {
     Config::SetBase(Config::MAIN_GBA_ROM_PATHS[Config::GBPLAYER_GBA_INDEX], std::string{});
   }
+#endif
 
   Discord::SetDiscordPresenceEnabled(false);
   Common::SetEnableAlert(false);
@@ -612,7 +617,7 @@ bool retro_load_game(const struct retro_game_info* game)
   Config::SetBase(Config::GFX_PERF_QUERIES_ENABLE,
                  Libretro::GetOption<bool>(gfx_gamespecific::GFX_PERF_QUERIES_ENABLE, /*def=*/false));
 
-#ifdef CIFACE_USE_DUALSHOCKUDPCLIENT
+#if defined(CIFACE_USE_DUALSHOCKUDPCLIENT) && defined(DOLPHIN_LIBRETRO_DSU)
   // wiimote - alternative input server
   {
     const bool dsu_enabled = Libretro::GetOption<bool>(

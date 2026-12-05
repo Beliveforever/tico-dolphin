@@ -157,6 +157,10 @@ target_link_libraries(dolphin-nx PRIVATE
   m
 )
 
+# Both Mesa and the core libraries reference libnx after CMake expands their
+# transitive dependencies. Resolve the static archives as one group.
+string(REPLACE "<LINK_LIBRARIES>" "-Wl,--start-group <LINK_LIBRARIES> -Wl,--end-group" CMAKE_CXX_LINK_EXECUTABLE "${CMAKE_CXX_LINK_EXECUTABLE}")
+
 # Linker flags for NRO-compatible ELF
 set_target_properties(dolphin-nx PROPERTIES
   OUTPUT_NAME dolphin-nx
@@ -164,6 +168,12 @@ set_target_properties(dolphin-nx PROPERTIES
 )
 
 install(TARGETS dolphin-nx RUNTIME DESTINATION bin)
+if(DEFINED ENV{WOPLAY_NATIVE_BUILD})
+    include("${CMAKE_SOURCE_DIR}/../GBAStationEX/tools/cores/native/tico.cmake")
+    woplay_link_tico(dolphin-nx)
+    set_property(SOURCE "${CMAKE_SOURCE_DIR}/Source/Core/Common/Logging/LogManager.cpp"
+      TARGET_DIRECTORY common APPEND PROPERTY COMPILE_DEFINITIONS WOPLAY_TICO)
+endif()
 
 # reads only: Dolphin also changes the card through fsdev* directly, which a
 # kept stat or held write would not see; at most 96 MB of chunks

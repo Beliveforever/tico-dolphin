@@ -59,7 +59,7 @@ OnScreenUI::~OnScreenUI()
 
   ImGui::EndFrame();
 
-#if !defined(__SWITCH__)
+#if !defined(__SWITCH__) && !defined(LIBRETRO)
   ImPlot::DestroyContext();
 #endif
   ImGui::DestroyContext();
@@ -272,7 +272,7 @@ void OnScreenUI::DrawDebugText()
 
   if (g_ActiveConfig.bOverlayStats)
     g_stats.Display();
-#if !defined(__SWITCH__)
+#if !defined(__SWITCH__) && !defined(LIBRETRO)
   if (Config::Get(Config::GFX_SHOW_NETPLAY_MESSAGES) && g_netplay_chat_ui)
     g_netplay_chat_ui->Display();
 

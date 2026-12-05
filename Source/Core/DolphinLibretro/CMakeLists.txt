@@ -75,6 +75,7 @@ if(MINGW)
   target_link_libraries(dolphin_libretro PRIVATE
     common
     setupapi
+    winmm
   )
 endif()
 

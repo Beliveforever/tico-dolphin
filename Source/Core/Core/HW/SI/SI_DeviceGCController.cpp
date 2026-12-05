@@ -115,14 +115,17 @@ int CSIDevice_GCController::RunBuffer(u8* buffer, int request_length)
   return 0;
 }
 
+#ifdef LIBRETRO
+int CSIDevice_GCController::NetPlay_InGamePadToLocalPad(int pad) { return pad; }
+#endif
 void CSIDevice_GCController::HandleMoviePadStatus(Movie::MovieManager& movie, int device_number,
                                                   GCPadStatus* pad_status)
 {
   movie.SetPolledDevice();
-  if (NetPlay_GetInput(device_number, pad_status))
-  {
-  }
-  else if (movie.IsPlayingInput())
+#ifndef LIBRETRO
+  if (NetPlay_GetInput(device_number, pad_status)) return;
+#endif
+  if (movie.IsPlayingInput())
   {
     movie.PlayController(pad_status, device_number);
     movie.InputUpdate();
@@ -299,7 +302,11 @@ void CSIDevice_GCController::SendCommand(u32 command, u8 poll)
     const u32 type = controller_command.parameter1;  // 0 = stop, 1 = rumble, 2 = stop hard
 
     // get the correct pad number that should rumble locally when using netplay
+#ifdef LIBRETRO
+    const int pad_num = m_device_number;
+#else
     const int pad_num = NetPlay_InGamePadToLocalPad(m_device_number);
+#endif
 
     if (pad_num < 4)
     {

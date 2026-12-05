@@ -130,7 +130,10 @@ target_sources(common PRIVATE
   NandPaths.cpp
   NandPaths.h
 )
-if(NOT LIBRETRO)
+if(WIN32 AND LIBRETRO)
+  target_sources(common PRIVATE DynamicLibrary.cpp)
+endif()
+if(NOT LIBRETRO OR WIN32)
 target_sources(common PRIVATE
   Network.cpp
   Network.h

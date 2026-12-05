@@ -40,6 +40,7 @@
 #include "Core/Boot/Boot.h"
 #include "Core/CommonTitles.h"
 #include "Core/BootManager.h"
+extern "C" void wo_game_loaded() __attribute__((weak));
 #include "Core/Config/AchievementSettings.h"
 #include "Core/Config/GraphicsSettings.h"
 #include "Core/Config/MainSettings.h"
@@ -1752,6 +1753,7 @@ int main(int argc, char* argv[])
       return 1;
     }
     LOG("BootCore succeeded, emulation starting\n");
+    if (wo_game_loaded) wo_game_loaded();
     if (g_video_backend)
       LOG("Active video backend: %s\n", g_video_backend->GetDisplayName().c_str());
     LOG("Core state: IsRunning=%d, IsRunningOrStarting=%d\n",

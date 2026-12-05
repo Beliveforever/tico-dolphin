@@ -87,9 +87,11 @@ extern "C" {
 void retro_set_environment(retro_environment_t cb)
 {
   Libretro::environ_cb = cb;
+  Libretro::Options::SetVariables();
 #ifdef PERF_TEST
   environ_cb(RETRO_ENVIRONMENT_GET_PERF_INTERFACE, &perf_cb);
 #endif
+#ifdef HAS_LIBMGBA
 static const struct retro_subsystem_memory_info gbp_gba_memory[] = {
   {"srm", RETRO_MEMORY_SAVE_RAM},
 };
@@ -114,6 +116,7 @@ static const struct retro_subsystem_info subsystems[] = {
   },
   {nullptr, nullptr, nullptr, 0, 0}};
 cb(RETRO_ENVIRONMENT_SET_SUBSYSTEM_INFO, (void*)subsystems);
+#endif
 }
 
 void retro_init(void)

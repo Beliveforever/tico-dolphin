@@ -32,6 +32,18 @@ const Config::Info<bool> LOGGER_WRITE_TO_WINDOW{
 const Config::Info<LogLevel> LOGGER_VERBOSITY{{Config::System::Logger, "Options", "Verbosity"},
                                               LogLevel::LNOTICE};
 
+#ifdef WOPLAY_TICO
+extern "C" bool woplay_core_log_enabled(int);
+extern "C" void woplay_core_log(int,const char*,const char*);
+static int woSeverity(int level) {
+    switch (level) {
+    case 2: return 4; // Error
+    case 3: return 3; // Warning
+    case 5: return 1; // Debug
+    default: return 2; // Notice and Info
+    }
+}
+#endif
 class FileLogListener : public LogListener
 {
 public:
@@ -154,8 +166,10 @@ LogManager::LogManager()
   m_log[LogType::WIIMOTE] = {"Wiimote", "Wii Remote"};
   m_log[LogType::WII_IPC] = {"WII_IPC", "WII IPC"};
 
+#ifndef WOPLAY_TICO
   RegisterListener(LogListener::FILE_LISTENER,
                    std::make_unique<FileLogListener>(File::GetUserPath(F_MAINLOG_IDX)));
+#endif
   RegisterListener(LogListener::CONSOLE_LISTENER, std::make_unique<ConsoleListener>());
 
   // Set up log listeners
@@ -202,6 +216,10 @@ void LogManager::SaveSettings()
 
 void LogManager::Log(LogLevel level, LogType type, const char* file, int line, const char* message)
 {
+#ifdef WOPLAY_TICO
+  if (IsEnabled(type, level)) woplay_core_log(woSeverity(int(level)),GetShortName(type),message);
+  return;
+#endif
   if (!IsEnabled(type, level) || !static_cast<bool>(m_listener_ids))
     return;
 
@@ -259,7 +277,11 @@ void LogManager::SetEnable(LogType type, bool enable)
 
 bool LogManager::IsEnabled(LogType type, LogLevel level) const
 {
+#ifdef WOPLAY_TICO
+  return woplay_core_log_enabled(woSeverity(int(level)));
+#else
   return m_log[type].m_enable && GetEffectiveLogLevel() >= level;
+#endif
 }
 
 std::vector<LogManager::LogContainer> LogManager::GetLogTypes()
